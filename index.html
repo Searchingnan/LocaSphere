@@ -1,0 +1,356 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Locasphere - Premium India Cultural Travel by Locanauts. Authentic Indian heritage with scholarly precision.">
+    <meta name="keywords" content="scholarly India cultural immersion, academic heritage tours India, VR cultural research India, distinguished India travel experiences, anthropological India expeditions">
+    <meta name="author" content="Locanauts">
+    <title>Locasphere - Discover India's Cultural Universe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <style>
+        :root {
+            --nobel-navy: #1B2951;
+            --heritage-gold: #B8860B;
+            --research-green: #2F5233;
+            --scholar-white: #FFFEF7;
+            --archive-burgundy: #800020;
+            --discovery-teal: #4682B4;
+        }
+        body { font-family: 'Source Sans Pro', sans-serif; background-color: var(--scholar-white); }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        .navy-gradient { background: linear-gradient(to right, var(--nobel-navy), var(--discovery-teal)); }
+        .gold-outline { border: 2px solid var(--heritage-gold); color: var(--heritage-gold); }
+        .hover-rise { transition: transform 0.3s ease; }
+        .hover-rise:hover { transform: translateY(-5px); }
+        .archaeological-grid { background-image: linear-gradient(90deg, rgba(128,0,32,0.1) 1px, transparent 1px), linear-gradient(rgba(128,0,32,0.1) 1px, transparent 1px); background-size: 20px 20px; }
+        .vr-scene { height: 400px; }
+        .map-container { position: relative; }
+        .state-info { display: none; position: absolute; background: var(--scholar-white); padding: 1rem; border: 1px solid var(--nobel-navy); border-radius: 0.5rem; }
+        .state:hover .state-info { display: block; }
+    </style>
+</head>
+<body class="text-nobel-navy">
+    <!-- Navigation -->
+    <nav class="bg-nobel-navy text-scholar-white p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-2xl font-bold">Locasphere</div>
+            <ul class="flex space-x-6">
+                <li><a href="#discover" class="hover:text-heritage-gold">Discover India</a></li>
+                <li><a href="#experience" class="hover:text-heritage-gold">Live the Experience</a></li>
+                <li><a href="#immersion" class="hover:text-heritage-gold">Cultural Immersion</a></li>
+                <li><a href="#plan" class="hover:text-heritage-gold">Plan Your Journey</a></li>
+                <li><a href="#stories" class="hover:text-heritage-gold">Traveler Stories</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center navy-gradient">
+        <video autoplay muted loop class="absolute inset-0 w-full h-full object-cover opacity-50">
+            <source src="https://via.placeholder.com/1920x1080.mp4" type="video/mp4">
+        </video>
+        <div class="text-center z-10">
+            <h1 class="text-5xl font-bold text-scholar-white mb-4">Discover India's Cultural Universe Through the Locasphere</h1>
+            <p class="text-xl text-scholar-white mb-6">Presented by Locanauts - Distinguished cultural architects who decode India's heritage with scholarly precision and indigenous wisdom.</p>
+            <div class="space-x-4">
+                <a href="#discover" class="bg-nobel-navy text-scholar-white px-6 py-3 rounded navy-gradient hover-rise">Enter the Locasphere</a>
+                <a href="#immersion" class="px-6 py-3 rounded gold-outline hover-rise">Direct Cultural Immersion</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Virtual State Discovery Portal -->
+    <section id="discover" class="py-16 bg-research-green archaeological-grid">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold text-scholar-white mb-4">Navigate India's Cultural Dimensions</h2>
+            <p class="text-xl text-scholar-white mb-8">28 States, 1000+ Heritage Sites, Infinite Scholarly Discoveries</p>
+            <div class="map-container">
+                <svg class="w-full max-w-4xl mx-auto" viewBox="0 0 800 800" style="max-height: 500px;">
+                    <!-- Simplified India map with state paths -->
+                    <path class="state" d="M400,100 L450,150 L420,200 L380,180 Z" fill="#4682B4">
+                        <title>Rajasthan</title>
+                        <desc class="state-info">
+                            <strong>Rajasthan</strong><br>
+                            UNESCO Sites: 4<br>
+                            Cultural Significance: Medieval architectural mastery<br>
+                            Optimal Season: Oct-Mar<br>
+                            A living laboratory of Mughal and Rajput dynasties.
+                        </desc>
+                    </path>
+                    <path class="state" d="M350,600 L380,650 L340,680 L320,640 Z" fill="#4682B4">
+                        <title>Kerala</title>
+                        <desc class="state-info">
+                            <strong>Kerala</strong><br>
+                            UNESCO Sites: 1<br>
+                            Cultural Significance: Ayurvedic sciences<br>
+                            Optimal Season: Sep-Mar<br>
+                            A biodiversity sanctuary with sustainable practices.
+                        </desc>
+                    </path>
+                    <path class="state" d="M400,200 L430,220 L450,250 L420,240 Z" fill="#4682B4">
+                        <title>Punjab</title>
+                        <desc class="state-info">
+                            <strong>Punjab</strong><br>
+                            UNESCO Sites: 1<br>
+                            Cultural Significance: Sikh philosophy<br>
+                            Optimal Season: Oct-Apr<br>
+                            Heartland of community service and innovation.
+                        </desc>
+                    </path>
+                    <path class="state" d="M360,650 L400,680 L380,700 L340,670 Z" fill="#4682B4">
+                        <title>Tamil Nadu</title>
+                        <desc class="state-info">
+                            <strong>Tamil Nadu</strong><br>
+                            UNESCO Sites: 5<br>
+                            Cultural Significance: Dravidian architecture<br>
+                            Optimal Season: Nov-Feb<br>
+                            Archaeological treasure trove of classical arts.
+                        </desc>
+                    </path>
+                    <path class="state" d="M500,300 L530,320 L550,350 L520,340 Z" fill="#4682B4">
+                        <title>West Bengal</title>
+                        <desc class="state-info">
+                            <strong>West Bengal</strong><br>
+                            UNESCO Sites: 2<br>
+                            Cultural Significance: Intellectual capital<br>
+                            Optimal Season: Oct-Mar<br>
+                            Home to Tagore's literary genius.
+                        </desc>
+                    </path>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- VR Experience Section -->
+    <section id="immersion" class="py-16 bg-archive-burgundy">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold text-scholar-white mb-4">Immersive VR Experience</h2>
+            <p class="text-xl text-scholar-white mb-8">Calibrating Locasphere cultural immersion protocols for Rajasthan...</p>
+            <div class="vr-scene bg-scholar-white p-4 rounded-lg">
+                <a-scene embedded>
+                    <a-sky src="https://via.placeholder.com/2048x1024.jpg" phi-length="360"></a-sky>
+                    <a-text value="Explore Taj Mahal's Conservation Insights" color="#1B2951" position="0 2 -5" scale="2 2 2"></a-text>
+                    <a-text value="Diwali Rituals | Holi Anthropology" color="#1B2951" position="-3 1 -5" scale="1.5 1.5 1.5"></a-text>
+                    <a-text value="Culinary Heritage Labs" color="#1B2951" position="3 1 -5" scale="1.5 1.5 1.5"></a-text>
+                </a-scene>
+            </div>
+        </div>
+    </section>
+
+    <!-- Travel Packages Section -->
+    <section id="experience" class="py-16 bg-scholar-white">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold text-nobel-navy mb-4">Virtual-to-Real Transition Hub</h2>
+            <p class="text-xl text-nobel-navy mb-8">Virtual Reconnaissance Complete - Initiate Distinguished Cultural Fellowship</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-6 bg-nobel-navy text-scholar-white rounded-lg hover-rise">
+                    <h3 class="text-2xl font-bold mb-2">Distinguished Fellows Program</h3>
+                    <p class="mb-4">₹75,000 - ₹2,50,000 per person</p>
+                    <p class="mb-4">Scholarly excellence meets cultural immersion mastery</p>
+                    <ul class="text-left text-sm">
+                        <li>UNESCO heritage palace residencies</li>
+                        <li>Private audiences with historians</li>
+                        <li>Michelin-starred regional cuisines</li>
+                        <li>Personal cultural research fellows</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-nobel-navy text-scholar-white rounded-lg hover-rise">
+                    <h3 class="text-2xl font-bold mb-2">Cultural Scholars Program</h3>
+                    <p class="mb-4">₹35,000 - ₹75,000 per person</p>
+                    <p class="mb-4">Academic rigor meets authentic discovery</p>
+                    <ul class="text-left text-sm">
+                        <li>Boutique heritage properties</li>
+                        <li>Group seminars with anthropologists</li>
+                        <li>Local family dining experiences</li>
+                        <li>Participatory research projects</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-nobel-navy text-scholar-white rounded-lg hover-rise">
+                    <h3 class="text-2xl font-bold mb-2">Research Associates Program</h3>
+                    <p class="mb-4">₹15,000 - ₹35,000 per person</p>
+                    <p class="mb-4">Grassroots scholarship, profound engagement</p>
+                    <ul class="text-left text-sm">
+                        <li>Heritage guesthouses</li>
+                        <li>Street food ethnographic studies</li>
+                        <li>Community-based research</li>
+                        <li>Digital research compendium</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="mt-8 text-sm">Endorsed by 50,000+ Cultural Scholars Worldwide</p>
+        </div>
+    </section>
+
+    <!-- Booking System -->
+    <section id="plan" class="py-16 bg-discovery-teal">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold text-scholar-white mb-4">Intelligent Booking System</h2>
+            <p class="text-xl text-scholar-white mb-8">Personalize Your Cultural Journey</p>
+            <div class="bg-scholar-white p-8 rounded-lg max-w-2xl mx-auto">
+                <h3 class="text-2xl font-bold text-nobel-navy mb-4">Cultural Curiosity Questionnaire</h3>
+                <div class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-nobel-navy font-semibold">What aspect of Indian civilization intrigues you?</label>
+                        <select class="w-full p-2 border border-nobel-navy rounded">
+                            <option>Archaeological Heritage</option>
+                            <option>Philosophical Traditions</option>
+                            <option>Culinary Sciences</option>
+                            <option>Historical Narratives</option>
+                            <option>Ecological Wisdom</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-nobel-navy font-semibold">Preferred research methodology?</label>
+                        <select class="w-full p-2 border border-nobel-navy rounded">
+                            <option>Individual Study</option>
+                            <option>Collaborative Learning</option>
+                            <option>Family Cultural Education</option>
+                            <option>Academic Group Research</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-nobel-navy font-semibold">Physical engagement preference?</label>
+                        <select class="w-full p-2 border border-nobel-navy rounded">
+                            <option>Contemplative Observation</option>
+                            <option>Moderate Archaeological Exploration</option>
+                            <option>Intensive Field Research</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-nobel-navy font-semibold">Desired depth of scholarship?</label>
+                        <select class="w-full p-2 border border-nobel-navy rounded">
+                            <option>Surface Cultural Appreciation</option>
+                            <option>Intermediate Historical Context</option>
+                            <option>Advanced Anthropological Immersion</option>
+                        </select>
+                    </div>
+                    <button class="bg-nobel-navy text-scholar-white px-6 py-3 rounded navy-gradient hover-rise">Submit Preferences</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cultural Collection -->
+    <section id="collection" class="py-16 bg-research-green">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold text-scholar-white mb-4">Distinguished Cultural Collection</h2>
+            <p class="text-xl text-scholar-white mb-8">Curated Scholarly Travel Instruments</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-6 bg-scholar-white text-nobel-navy rounded-lg hover-rise">
+                    <h3 class="text-xl font-bold mb-2">Heritage Silk Research Scarves</h3>
+                    <p>Hand-block printed with archaeologically accurate historical motifs.</p>
+                </div>
+                <div class="p-6 bg-scholar-white text-nobel-navy rounded-lg hover-rise">
+                    <h3 class="text-xl font-bold mb-2">Handcrafted Research Journals</h3>
+                    <p>Handmade paper with regional artistic covers and indexed sections.</p>
+                </div>
+                <div class="p-6 bg-scholar-white text-nobel-navy rounded-lg hover-rise">
+                    <h3 class="text-xl font-bold mb-2">Copper Ayurvedic Vessels</h3>
+                    <p>Traditional engravings based on ancient medical manuscripts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Traveler Stories -->
+    <section id="stories" class="py-16 bg-scholar-white">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold text-nobel-navy mb-4">Traveler Stories</h2>
+            <p class="text-xl text-nobel-navy mb-8">Hear from our Cultural Scholars</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="p-6 bg-nobel-navy text-scholar-white rounded-lg">
+                    <p class="italic">"The Rajasthan expedition was a scholarly revelation, with unparalleled historical insights."</p>
+                    <p class="mt-4 font-semibold">- Dr. Anika Sharma, Cultural Anthropologist</p>
+                </div>
+                <div class="p-6 bg-nobel-navy text-scholar-white rounded-lg">
+                    <p class="italic">"Kerala's culinary heritage tour was a masterclass in ethnobotanical research."</p>
+                    <p class="mt-4 font-semibold">- Prof. Michael Reed, Food Historian</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-nobel-navy text-scholar-white p-8">
+        <div class="container mx-auto text-center">
+            <p class="text-lg">Locasphere by Locanauts - Where Local Mastery Meets Global Excellence</p>
+            <p class="mt-4">Certified by International Heritage Conservation Institutes</p>
+            <p class="mt-4">© 2025 Locanauts. All rights reserved.</p>
+            <div class="mt-4 flex justify-center space-x-4">
+                <a href="#" class="hover:text-heritage-gold">English</a>
+                <a href="#" class="hover:text-heritage-gold">Hindi</a>
+                <a href="#" class="hover:text-heritage-gold">Spanish</a>
+                <a href="#" class="hover:text-heritage-gold">French</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Booking form submission
+        document.querySelector('button').addEventListener('click', () => {
+            alert('Preferences submitted! Our cultural experts will curate your journey.');
+        });
+
+        // State map hover effects
+        document.querySelectorAll('.state').forEach(state => {
+            state.addEventListener('mouseover', () => {
+                state.style.fill = '#B8860B';
+            });
+            state.addEventListener('mouseout', () => {
+                state.style.fill = '#4682B4';
+            });
+        });
+    </script>
+</body>
+</html>
